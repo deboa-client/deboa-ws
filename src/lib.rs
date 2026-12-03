@@ -1,5 +1,6 @@
 //! WebSockets module
 use crate::errors::WebSocketError;
+use async_lock::Mutex;
 use base64::{engine::general_purpose::STANDARD, Engine};
 use deboa::{
     request::{DeboaRequest, DeboaRequestBuilder},
@@ -9,7 +10,7 @@ use http::{header, Method};
 use pin_project_lite::pin_project;
 use std::{
     future::Future,
-    sync::{Arc, Mutex},
+    sync::{Arc},
 };
 
 #[cfg(test)]
@@ -217,7 +218,7 @@ impl<T> WebSocket<T> {
     /// A WebSocket struct.
     ///
     pub fn new(inner: T) -> Self {
-        Self { inner: inner }
+        Self { inner }
     }
 
     pub fn split(self) -> (WebSocketReader<T>, WebSocketWriter<T>)
@@ -236,11 +237,9 @@ where
     T: WebSocketRead,
 {
     async fn read_message(&mut self) -> Result<Option<Message>> {
-        let mut guard = self
-            .0
+        self.0
             .lock()
-            .map_err(|e| WebSocketError::ReceiveMessage { message: e.to_string() })?;
-        guard
+            .await
             .inner
             .read_message()
             .await
@@ -254,11 +253,10 @@ where
     T: WebSocketWrite,
 {
     async fn write_message(&mut self, message: Message) -> Result<()> {
-        let mut guard = self
+        self
             .0
             .lock()
-            .map_err(|e| WebSocketError::ReceiveMessage { message: e.to_string() })?;
-        guard
+            .await
             .inner
             .write_message(message)
             .await

@@ -18,15 +18,16 @@ runtime-tokio = ["dep:tokio", "hyper-util/tokio"]
 runtime-smol = ["dep:smol", "dep:smol-hyper"]
 
 [dependencies]
+async-lock = "3.5.0"
 base64 = { version = "0.23" }
 deboa = { version = "0.1.5" }
-http = "1"
+http = "1.6.0"
 hyper = { version = "1", features = ["client"], default-features = false }
 hyper-util = { version = "0.1", features = [
   "client",
   "client-legacy",
 ], default-features = false }
-pin-project-lite = "0.2"
+pin-project-lite = "0.2.19"
 rand = "0.10"
 smol = { version = "2.0.2", optional = true, default-features = false }
 smol-hyper = { version = "0.1.0", optional = true, default-features = false }
