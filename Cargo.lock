@@ -247,7 +247,7 @@ dependencies = [
 
 [[package]]
 name = "deboa-ws"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "async-lock",
  "base64",
